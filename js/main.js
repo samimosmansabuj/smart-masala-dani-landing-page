@@ -794,6 +794,7 @@ document.getElementById("orderForm")
             },
             note: document.getElementById("note")?.value.trim() || "",
             otp_required: false,
+            landing_page_code: ENV.PRODUCT_LANDING_PAGE_ID,
             ...window.getAttributionData(),
         };
 
@@ -874,6 +875,7 @@ document.getElementById("orderForm")
                 showOtpVerifyModal({
                     phone: data.phone || formData.customer.phone,
                     message: data.message,
+                    purpose: data.order_otp ? "order" : "blocked",
                     apiBase: ENV.API_BASE_URL,
                     orderEndpoint: "/site/api/create-order/",
                     orderPayload: formData,
@@ -936,6 +938,19 @@ function showCampaignBadge(product) {
     corner.appendChild(band);
     host.appendChild(corner);
 }
+
+window.bindOrderAttempt(["name", "phone", "deliverydistrict", "address", "quantity"], function () {
+    if (!PRODUCT_DATA) return null;
+    return {
+        customer: {
+            name: document.getElementById("name").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
+            district: document.getElementById("deliverydistrict").value.trim(),
+            address: document.getElementById("address").value.trim(),
+        },
+        products: [{ id: PRODUCT_DATA.id, quantity: Number(document.getElementById("quantity").value) || 1 }],
+    };
+});
 
 // const videoSection = document.querySelector(".video-section");
 // const video = document.getElementById("productVideo");
